@@ -24,6 +24,7 @@
   --ease:cubic-bezier(.22,.85,.3,1);
   --spring:cubic-bezier(.34,1.45,.64,1);
   --r-lg:22px; --r-md:15px; --r-sm:11px;
+  --font-d:var(--font); --stg:34ms; --rise:12px;
 }
 html[data-theme="light"]{
   --bg-a:#e6f1e9; --bg-b:#f4f7f4; --bg-c:#d9ebe4;
@@ -39,6 +40,61 @@ html[data-theme="dark"]{
   --hairline:rgba(255,255,255,.085); --shade:rgba(255,255,255,.045); --hover:rgba(255,255,255,.055);
   --shadow:0 18px 44px -22px rgba(0,0,0,.85); --scroll:rgba(255,255,255,.14); --on-accent:#06120c;
 }
+/* ---- themes. Meadow is the block above; the others set a hue and derive their ramp from it ---- */
+html[data-look="paper"]{--h:80;--c1:.012;--c2:.02;--r-lg:14px;--r-md:10px;--r-sm:8px;--font-d:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+html[data-look="ocean"]{--h:235;--c1:.022;--c2:.035}
+html[data-look="dusk"]{--h:290;--c1:.022;--c2:.035}
+html[data-look="ember"]{--h:35;--c1:.02;--c2:.03}
+html[data-look="graphite"]{--h:260;--c1:.003;--c2:.006;--r-lg:16px;--r-md:11px;--r-sm:8px}
+html[data-look][data-theme="light"]{
+  --bg-a:oklch(93% var(--c1) var(--h)); --bg-b:oklch(97% var(--c1) var(--h)); --bg-c:oklch(90% var(--c2) var(--h));
+  --ink:oklch(23% var(--c2) var(--h)); --ink-2:oklch(45% var(--c2) var(--h)); --ink-3:oklch(60% var(--c2) var(--h));
+  --hairline:oklch(23% var(--c2) var(--h) / .11); --shade:oklch(23% var(--c2) var(--h) / .05); --hover:oklch(23% var(--c2) var(--h) / .045);
+  --shadow:0 10px 30px -14px oklch(30% var(--c2) var(--h) / .30); --scroll:oklch(23% var(--c2) var(--h) / .16); --on-accent:oklch(17% var(--c2) var(--h));
+}
+html[data-look][data-theme="dark"]{
+  --bg-a:oklch(17% var(--c1) var(--h)); --bg-b:oklch(19.5% var(--c1) var(--h)); --bg-c:oklch(14% var(--c1) var(--h));
+  --ink:oklch(94% var(--c1) var(--h)); --ink-2:oklch(74% var(--c2) var(--h)); --ink-3:oklch(56% var(--c2) var(--h));
+  --on-accent:oklch(16% var(--c2) var(--h));
+}
+/* Paper and Graphite are solid: no glass, no colour wash behind the cards */
+html[data-look="paper"][data-theme="light"],html[data-look="graphite"][data-theme="light"]{
+  --glass:oklch(99% var(--c1) var(--h)); --glass-strong:oklch(100% 0 0); --glass-line:oklch(23% var(--c2) var(--h) / .10);
+  --shadow:0 1px 2px oklch(23% var(--c2) var(--h) / .06)}
+html[data-look="paper"][data-theme="dark"],html[data-look="graphite"][data-theme="dark"]{
+  --glass:oklch(22.5% var(--c1) var(--h)); --glass-strong:oklch(25.5% var(--c1) var(--h)); --glass-line:oklch(100% 0 0 / .07); --shadow:none}
+html[data-look="paper"] body::before,html[data-look="paper"] body::after,
+html[data-look="graphite"] body::before,html[data-look="graphite"] body::after{display:none}
+.topbar h1,.dialog h3,.brand b{font-family:var(--font-d)}
+html[data-look="paper"] .topbar h1{font-weight:500;letter-spacing:-.3px}
+
+/* ---- motion levels. Lively is the default; Calm drops overshoot, stagger and loops; Off stops everything ---- */
+html[data-motion="calm"]{--spring:cubic-bezier(.2,0,0,1);--stg:0ms;--rise:6px}
+html[data-motion="calm"] body::before,html[data-motion="calm"] .trend .pulse,html[data-motion="calm"] .running .fring .glow{animation:none}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{
+  transition-duration:.01ms !important;animation-duration:.01ms !important;animation-delay:0ms !important;animation-iteration-count:1 !important}
+
+/* ---- theme picker ---- */
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.look{display:block;padding:0;border-radius:13px;border:1px solid var(--hairline);background:var(--p);cursor:pointer;overflow:hidden;text-align:left;
+  font:500 12.5px var(--font);color:var(--pi);transition:transform .2s var(--spring),box-shadow .2s}
+.look:hover{transform:translateY(-2px)}
+.look:active{transform:scale(.97)}
+.look[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg-b),0 0 0 4px var(--ink)}
+.look .pv{display:flex;align-items:center;gap:7px;padding:12px 11px 9px}
+.look .pv i{display:block;border-radius:99px}
+.look .pv i:first-child{width:16px;height:16px;border:4px solid var(--a);border-right-color:color-mix(in srgb,var(--pi) 14%,transparent)}
+.look .pv i:nth-child(2){flex:1;height:7px;background:color-mix(in srgb,var(--pi) 16%,transparent)}
+.look .pv i:nth-child(3){width:18px;height:7px;background:var(--a)}
+.look span{display:block;padding:0 11px 10px}
+.ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;flex:none}
+.rest-row .em .ic{width:24px;height:24px;stroke-width:1.6;color:var(--ink-2);display:block}
+.g-n .ic{color:var(--lv)}
+.ring.full{animation:ringpop .7s var(--spring)}
+@keyframes ringpop{40%{transform:scale(1.06)}}
+@keyframes tick{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.row.arrive .check svg path{stroke-dasharray:24;animation:tick .34s var(--ease) .16s both}
+
 html.theming *{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease !important}
 *{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -54,9 +110,8 @@ body::after{width:46vw;height:46vw;right:-12vw;bottom:-18vw;background:radial-gr
 aside{display:flex;flex-direction:column;gap:4px;padding:22px 16px 18px;border-right:1px solid var(--hairline);
   background:var(--glass);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
 .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 22px}
-.brand .mark{width:32px;height:32px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none;
-  box-shadow:0 8px 18px -8px color-mix(in srgb,var(--accent) 80%,transparent)}
-.brand .mark svg{width:17px;height:17px;stroke:var(--on-accent);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.brand .mark{width:32px;height:32px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+.brand .mark svg{width:19px;height:19px;fill:var(--on-accent);stroke:none}
 .brand b{font-size:15.5px;font-weight:600;letter-spacing:-.3px;display:block;line-height:1.15}
 .brand span{font-size:11.5px;color:var(--ink-3)}
 #rail{position:relative}
@@ -126,7 +181,7 @@ button,.chip,.nav,.day,.check,.sw{-webkit-tap-highlight-color:transparent}
 .btn{padding:11px 18px;border-radius:13px;border:1px solid transparent;background:var(--accent);color:var(--on-accent);
   font-family:var(--font);font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
   transition:filter .18s,transform .2s var(--spring),box-shadow .2s}
-.btn:hover{filter:brightness(1.07);box-shadow:0 8px 20px -10px color-mix(in srgb,var(--accent) 80%,transparent)}
+.btn:hover{filter:brightness(1.07)}
 .btn:active{transform:scale(.96)}
 .btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn.ghost{background:var(--shade);color:var(--ink);border-color:var(--hairline)}
@@ -161,8 +216,7 @@ label.fld{display:block;font-size:12.5px;color:var(--ink-2);margin:0 0 7px 2px}
 .ring svg{transform:rotate(-90deg);width:100%;height:100%}
 .ring circle{fill:none;stroke-linecap:round}
 .ring .track{stroke:var(--shade);stroke-width:12}
-.ring .bar{stroke:var(--accent);stroke-width:12;transition:stroke-dashoffset 1s var(--ease);
-  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 45%,transparent))}
+.ring .bar{stroke:var(--accent);stroke-width:12;transition:stroke-dashoffset 1s var(--ease)}
 .ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring .mid b{font-size:36px;font-weight:600;letter-spacing:-1.8px;font-variant-numeric:tabular-nums;line-height:1}
 .ring .mid small{font-size:11.5px;color:var(--ink-3);display:block;margin-top:5px}
@@ -224,7 +278,7 @@ details.more .fld-wrap:last-child{margin-bottom:0}
 .dayline[data-lvl="hot"] .daybar u{animation:blink 1.4s ease-in-out infinite}
 .dayline .note{font-size:12px;color:var(--ink-3);margin-top:10px;line-height:1.45}
 .guard{--lv:#e0a23f;border-color:color-mix(in srgb,var(--lv) 46%,transparent);
-  background:linear-gradient(160deg,color-mix(in srgb,var(--lv) 13%,transparent),transparent 62%),var(--glass)}
+  background:color-mix(in srgb,var(--lv) 7%,var(--glass))}
 .guard[data-lvl="calm"]{--lv:var(--ink-3)}
 .guard[data-lvl="hot"]{--lv:var(--miss)}
 .guard.safe{--lv:var(--accent)}
@@ -276,7 +330,7 @@ details.more .fld-wrap:last-child{margin-bottom:0}
   transition:background .2s var(--ease),border-color .2s,transform .2s var(--spring)}
 .check:hover{border-color:var(--accent);transform:scale(1.06)}
 .check svg{width:14px;height:14px;stroke:var(--on-accent);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
-  opacity:0;transform:scale(.4) rotate(-12deg);transition:all .3s var(--spring)}
+  opacity:0;transform:scale(.4) rotate(-12deg);transition:opacity .15s,transform .3s var(--spring)}
 .check[data-state="done"]{background:var(--accent);border-color:var(--accent)}
 .check[data-state="done"] svg{opacity:1;transform:none}
 .check[data-state="mini"]{border-color:var(--accent);background:linear-gradient(135deg,var(--accent) 0 50%,transparent 50% 100%)}
@@ -326,7 +380,7 @@ details.more .fld-wrap:last-child{margin-bottom:0}
 .col:hover .tip{opacity:1;transform:translate(-50%,-6px)}
 .tip{position:absolute;bottom:100%;left:50%;transform:translate(-50%,0);opacity:0;pointer-events:none;
   background:var(--glass-strong);border:1px solid var(--glass-line);backdrop-filter:blur(14px);border-radius:9px;
-  padding:6px 10px;font-size:11.5px;white-space:nowrap;box-shadow:var(--shadow);transition:all .16s var(--ease);z-index:3}
+  padding:6px 10px;font-size:11.5px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .16s var(--ease),transform .16s var(--ease);z-index:3}
 .axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);margin-top:12px}
 .keys{display:flex;gap:16px;font-size:12px;color:var(--ink-3);margin-top:6px;flex-wrap:wrap}
 .keys span{display:inline-flex;align-items:center;gap:6px}
@@ -388,9 +442,9 @@ tbody tr:hover{background:var(--hover)}
 .switch .lbl{font-size:14px}
 .switch .lbl small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
 .toggle{width:48px;height:28px;border-radius:99px;background:var(--shade);border:1px solid var(--hairline);position:relative;cursor:pointer;flex:none;padding:0}
-.toggle i{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--ink-3);transition:all .3s var(--spring)}
+.toggle i{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--ink-3);transition:transform .3s var(--spring),background-color .2s}
 .toggle[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 28%,transparent);border-color:var(--accent)}
-.toggle[aria-pressed="true"] i{left:22px;background:var(--accent)}
+.toggle[aria-pressed="true"] i{transform:translateX(20px);background:var(--accent)}
 .swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;width:100%;}
 .sw{width:100%;min-width:0;min-height:54px;border-radius:13px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);cursor:pointer;transition:transform .2s var(--spring),border-color .2s,box-shadow .2s;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 6px 7px;background:var(--swatch);color:#fff;font:600 10px var(--font);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .sw:hover{transform:translateY(-2px)}
@@ -425,7 +479,7 @@ tbody tr:hover{background:var(--hover)}
 .settings-section{padding:15px 0;border-bottom:1px solid var(--hairline)}
 .settings-section:last-of-type{border-bottom:0}
 .settings-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
-.settings-section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)}
+.settings-section-title{font-size:12.5px;font-weight:600;color:var(--ink-3)}
 .settings-section-desc{font-size:11.5px;color:var(--ink-3);margin-top:2px}
 .settings-theme{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .settings-theme .chip{justify-content:center;min-height:38px}
@@ -498,7 +552,7 @@ tbody tr:hover{background:var(--hover)}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 
 /* ---------------- motion ---------------- */
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(var(--rise))}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleY(0)}to{transform:none}}
 @keyframes growx{from{transform:scaleX(0)}to{transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -508,7 +562,7 @@ tbody tr:hover{background:var(--hover)}
 @keyframes leave{to{opacity:0;transform:translateX(28px) scale(.98)}}
 @keyframes leaveb{to{opacity:0;transform:translateX(-20px)}}
 @keyframes arrive{0%{opacity:0;transform:translateY(-8px) scale(.97);box-shadow:0 0 0 2px var(--accent)}60%{box-shadow:0 0 0 2px var(--accent)}100%{opacity:1;transform:none;box-shadow:0 0 0 0 transparent}}
-#view.anim .card,#view.anim .row,#view.anim .group-head,#view.anim .section-label,#view.anim .hrow{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * 34ms)}
+#view.anim .card,#view.anim .row,#view.anim .group-head,#view.anim .section-label,#view.anim .hrow{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * var(--stg))}
 #view.anim .col i{animation:grow .7s var(--ease) both;transform-origin:bottom;animation-delay:calc(var(--j,0) * 14ms + 160ms)}
 #view.anim .wk .bar i{animation:grow .8s var(--ease) both;transform-origin:bottom;animation-delay:220ms}
 #view.anim .tagbar{animation:growx .8s var(--ease) both;transform-origin:left;animation-delay:220ms}
@@ -580,7 +634,7 @@ tbody tr:hover{background:var(--hover)}
 <div class="app">
   <aside>
     <div class="brand">
-      <span class="mark"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+      <span class="mark"><svg class="dmark" viewBox="0 0 256 256" aria-hidden="true"><path d="M56 40H122A88 88 0 0 1 198.21 84H56A10 10 0 0 1 46 74V50A10 10 0 0 1 56 40ZM56 106H207.21A88 88 0 0 1 207.21 150H56A10 10 0 0 1 46 140V116A10 10 0 0 1 56 106ZM56 172H198.21A88 88 0 0 1 122 216H56A10 10 0 0 1 46 206V182A10 10 0 0 1 56 172Z"/></svg></span>
       <span><b>Daily Log</b><span>Nothing gets forgotten</span></span>
     </div>
     <nav id="rail"><div class="ind" id="ind"></div><div id="navs"></div></nav>
@@ -666,7 +720,28 @@ const dowOrder = () => Array.from({length:7}, (_,i)=>(WEEK_START+i)%7);
 const prettyDate = s => { const d=parseKey(s); return `${DAYS[d.getDay()].slice(0,3)}, ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`; };
 const longDate = s => { const d=parseKey(s); return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
 const fmtMin = m => m<60 ? `${m}m` : `${Math.floor(m/60)}h${m%60?` ${m%60}m`:""}`;
-const reduced = (()=>{ try{ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } })();
+const sysReduced = (()=>{ try{ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } })();
+let reduced = sysReduced;                       // also true when Motion is set to Off
+const motionLvl = () => sysReduced ? "off" : (["off","calm","lively"].includes(state.settings.motion) ? state.settings.motion : "lively");
+const icon = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = {
+  am: icon('<path d="M12 3v5M5.6 9.6l1.5 1.5M18.4 9.6l-1.5 1.5M3 17h2M19 17h2M8 17a4 4 0 0 1 8 0M3 21h18"/>'),
+  pm: icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  eve: icon('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+  flame: icon('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-1.8.8-3 1.8-4 .3 1.5 1.2 2.3 2 2.5C10.5 8.5 11 5.5 12 3z"/>'),
+  snow: icon('<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/>'),
+  lock: icon('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  rest: icon('<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>')
+};
+/* id, name, accent, preview paper (light, dark) */
+const LOOKS = [
+  ["meadow","Meadow","#34c27a","#f4f7f4","#0e1815"],
+  ["paper","Paper","#c8643c","#f6f2ea","#1c1a17"],
+  ["ocean","Ocean","#2f8fe8","#eef3fa","#10161f"],
+  ["dusk","Dusk","#f0a63c","#f3f0f8","#17141d"],
+  ["ember","Ember","#ef6a4b","#f9f1ec","#1c1512"],
+  ["graphite","Graphite","#b6e04c","#f4f4f5","#161617"]
+];
 
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
 const TIMER = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>';
@@ -700,7 +775,7 @@ const state = {
   taskQuery:"", taskTag:"all",
   openBlocks:new Set(), fzNews:{ earned:0, used:[] }
 };
-const BLOCKS = [["am","Morning","🌅"],["pm","Afternoon","☀️"],["eve","Evening","🌙"]];
+const BLOCKS = [["am","Morning",IC.am],["pm","Afternoon",IC.pm],["eve","Evening",IC.eve]];
 function nowBlock(){ const h = new Date().getHours(); return (h>=5 && h<12) ? "am" : (h>=12 && h<17) ? "pm" : "eve"; }
 const FZ = () => Object.assign({ on:true, have:0, run:0 }, state.settings.fz || {});
 let saveTimer = {};
@@ -749,7 +824,7 @@ function endRest(){
   const s = state.settings, r = currentRest(); if(!r) return;
   const y = keyOf(shift(parseKey(today()), -1));
   if(y < r.from) s.rest = s.rest.filter(p=>p!==r); else r.to = y;
-  saveSettings(); toast("Welcome back 💪 today counts again");
+  saveSettings(); toast("Welcome back — today counts again");
 }
 function isExpected(t, ds){
   if(t.repeat==="once") return t.date===ds && !t.removed;
@@ -930,8 +1005,8 @@ async function runBefore(t, ds){
 }
 function freezeNews(){
   const f = state.fzNews; state.fzNews = { earned:0, used:[] };
-  if(f.used.length){ const u = f.used[0]; return `❄️ Freeze used — your ${u.run}-day streak on ${u.title} is safe`; }
-  if(f.earned) return "❄️ Streak freeze earned — 7 days without a miss";
+  if(f.used.length){ const u = f.used[0]; return `Freeze used — your ${u.run}-day streak on ${u.title} is safe`; }
+  if(f.earned) return "Streak freeze earned — 7 days without a miss";
   return "";
 }
 /* at the end of each week, file any shortfall on weekly targets as misses on that Sunday */
@@ -971,6 +1046,9 @@ function applyTheme(animate){
   const root = document.documentElement;
   if(animate && !reduced){ root.classList.add("theming"); setTimeout(()=>root.classList.remove("theming"), 500); }
   root.dataset.theme = dark ? "dark" : "light";
+  const look = LOOKS.find(l=>l[0]===state.settings.look) || LOOKS[0];
+  if(look[0]==="meadow") delete root.dataset.look; else root.dataset.look = look[0];
+  root.dataset.motion = motionLvl(); reduced = motionLvl()==="off";
   root.style.setProperty("--accent", state.settings.accent);
   const icons = {
     system:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor" stroke="none"/></svg>',
@@ -978,7 +1056,7 @@ function applyTheme(animate){
     dark:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
   };
   $("#themeBtn").innerHTML = icons[t];
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{ m.setAttribute("content", dark ? "#0e1815" : "#f4f7f4"); m.removeAttribute("media"); });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{ m.setAttribute("content", look[dark ? 4 : 3]); m.removeAttribute("media"); });
   $("#themeBtn").title = `Theme: ${t} (T)`;
 }
 mq.addEventListener("change", ()=>{ if(state.settings.theme==="system") applyTheme(true); });
@@ -1147,7 +1225,7 @@ async function viewToday(){
   let openBlock;
   if(!open.length){
     openBlock = exp.length
-      ? `<div class="card empty"><p>All clear 🌿</p><small>Everything due today is checked off.</small></div>`
+      ? `<div class="card empty"><p>All clear</p><small>Everything due today is checked off.</small></div>`
       : (weekly.length ? "" : `<div class="card empty"><p>No tasks yet</p><small>Add one to start building the record.</small></div>`);
   }else if(state.settings.groupByTag!==false && open.length > 5){
     const order = tagList().map(t=>t.name), groups = {};
@@ -1222,7 +1300,7 @@ async function viewToday(){
     if(nowL.length) blocksHTML += sec(`${BLOCKS[ci][2]} This ${BLOCKS[ci][1].toLowerCase()}`, nowL, "now");
     if(anyL.length) blocksHTML += sec("Anytime today", anyL, "whenever suits");
     BLOCKS.slice(0,ci).forEach(([k,label,em])=>{ const l = by(k); if(l.length) blocksHTML += sec(`${em} Still open from the ${label.toLowerCase()}`, l, "earlier"); });
-    if(!blocksHTML) blocksHTML = `<div class="card empty quick-empty"><p>Nothing due right now 🌿</p><small>The rest of today is folded below.</small></div>`;
+    if(!blocksHTML) blocksHTML = `<div class="card empty quick-empty"><p>Nothing due right now</p><small>The rest of today is folded below.</small></div>`;
     BLOCKS.slice(ci+1).forEach(([k,label,em])=>{
       const l = by(k); if(!l.length) return;
       blocksHTML += state.openBlocks.has(k) ? sec(`${em} ${label}`, l, "later")
@@ -1239,7 +1317,7 @@ async function viewToday(){
   paint(`
   <div class="cols a">
     <div class="stack">
-      ${resting ? `<div class="card rest-card"><div class="rest-row"><span class="em">🏖️</span>
+      ${resting ? `<div class="card rest-card"><div class="rest-row"><span class="em">${IC.rest}</span>
         <div class="tx"><div style="font-size:14.5px;font-weight:600">Rest mode is on</div>
         <div class="sub">${rest && rest.to ? `Until ${prettyDate(rest.to)}` : "Until you end it"}. Streaks are paused and nothing counts as missed.</div></div>
         <button class="btn ghost tiny" id="endRestT">End rest</button></div></div>` : ""}
@@ -1256,7 +1334,7 @@ async function viewToday(){
             <div class="fact"><i class="dot" style="background:var(--accent)"></i><b>${nDone}</b> done${nMini?` · <b style="min-width:0">${nMini}</b> mini`:""}</div>
             <div class="fact"><i class="dot" style="background:var(--ink-3);opacity:.5"></i><b>${open.length}</b> still open</div>
             ${fMin?`<div class="fact"><i class="dot" style="background:#6aa8f0"></i><b>${fmtMin(fMin)}</b> focused</div>`:""}
-            ${fzHave?`<div class="fact" title="A freeze saves your longest streak if you slip">❄️ <b style="min-width:0">${fzHave}</b> freeze${fzHave===1?"":"s"} ready</div>`:""}
+            ${fzHave?`<div class="fact" title="A freeze saves your longest streak if you slip">${IC.snow}<b style="min-width:0">${fzHave}</b> freeze${fzHave===1?"":"s"} ready</div>`:""}
           </div>
         </div>
         <div class="dayline" id="dayline" data-open="${open.length}" data-lvl="calm">
@@ -1306,6 +1384,7 @@ async function viewToday(){
 
   const bar = $("#ringBar");
   if(bar) requestAnimationFrame(()=>requestAnimationFrame(()=>{ bar.style.strokeDashoffset = (C - C*pct/100).toFixed(2); }));
+  if(pct===100 && from<100 && $(".ring")) $(".ring").classList.add("full");
   state.lastPct = pct;
   tickDayline();
 
@@ -1369,7 +1448,7 @@ function focusNext(){
   const next = expected(date).find(t=>statusOf(date,t.id)!=="done" && statusOf(date,t.id)!=="mini")
     || weeklyActive(date).find(t=>statusOf(date,t.id)!=="done" && statusOf(date,t.id)!=="mini");
   if(next){ openFocus(next); }
-  else toast("Nothing open — today's list is clear 🌿");
+  else toast("Nothing open — today's list is clear");
 }
 
 /* ============================ day clock + streak guard ============================ */
@@ -1431,7 +1510,7 @@ function guardHTML(g){
     return `<div class="card guard" id="guard">
       <div class="card-head"><h2>On the line today</h2><span>${n} streak${n===1?"":"s"}</span></div>
       ${g.risk.slice(0,3).map(({t,n,u})=>`<div class="g-row">
-        <span class="g-n">🔥<b>${n}</b></span>
+        <span class="g-n">${IC.flame}<b>${n}</b></span>
         <div class="g-tx" title="${esc(t.title)}">${esc(t.title)}<small>${n}-${u} streak</small></div>
         ${t.mini ? `<button class="tbtn" data-mini="${t.id}" title="Mini: ${esc(t.mini)} — half credit, keeps the streak">½ Mini</button>` : ""}
         <button class="g-do" data-check="${t.id}" title="Mark done" aria-label="Mark ${esc(t.title)} done">${CHECK}</button>
@@ -1441,7 +1520,7 @@ function guardHTML(g){
   }
   if(g.safe.length){
     const top = g.safe.slice(0,3).map(({t,n,u})=>`${esc(t.title)} · ${n}${u==="week"?"w":"d"}`).join(", ");
-    return `<div class="card guard safe" id="guard"><div class="rest-row"><span class="em">🔒</span>
+    return `<div class="card guard safe" id="guard"><div class="rest-row"><span class="em">${IC.lock}</span>
       <div class="tx"><div style="font-size:14.5px;font-weight:600">${g.safe.length===1?"Streak":"Streaks"} locked in</div>
       <div class="sub">${top}${g.safe.length>3?` + ${g.safe.length-3} more`:""} — safe until tomorrow.</div></div></div></div>`;
   }
@@ -1461,8 +1540,8 @@ async function markTask(date, task, s, btn){
   state.justDone = s ? task.id : null;
   const pct = state.tab==="today" ? await viewToday() : before;
   state.justDone = null;
-  if(before < 100 && pct === 100){ burst(); toast("Perfect day 🌿 everything's checked off"); }
-  else if(s && riskBefore > 0 && state.riskCount === 0 && state.tab==="today") toast("Every streak is safe for tonight 🔒");
+  if(before < 100 && pct === 100){ burst(); toast("Perfect day — everything's checked off"); }
+  else if(s && riskBefore > 0 && state.riskCount === 0 && state.tab==="today") toast("Every streak is safe for tonight");
   else if(s==="done") toast(`${task.title} — done ✓`, "Undo", undo);
   else if(s==="mini") toast(`${task.title} — mini logged, streak safe`, "Undo", undo);
 }
@@ -1809,7 +1888,7 @@ function dayPanelHTML(date){
     if(seen.has(id)) continue;
     const e = L.e[id], s = statusOf(date, id); if(!s && e.s!=="frz") continue;
     rows.push({ id, title:e.t||"Removed task", tag:e.g||"—", status:s, note:e.n, focusMin:e.f||0,
-      meta: e.s==="frz" ? "❄️ Streak freeze used" : e.w ? "Missed · weekly target short" : null });
+      meta: e.s==="frz" ? "Streak freeze used" : e.w ? "Missed · weekly target short" : null });
   }
   const done = rows.filter(r=>r.status==="done"||r.status==="mini").length;
   const mood = L.mood ? MOODS.find(m=>m[0]===L.mood) : null;
@@ -2414,10 +2493,9 @@ async function drawShareCard(ym){
   glowBlob(ctx,170,150,600,acc,.45); glowBlob(ctx,990,1200,640,acc,.20); glowBlob(ctx,980,330,420,"#4d8df6",.12);
 
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = INK3; ctx.font = F(600,24);
-  try{ ctx.letterSpacing = "6px"; }catch(e){}
-  ctx.fillText("DAILY LOG", 82, 110);
-  try{ ctx.letterSpacing = "0px"; }catch(e){}
+  try{ ctx.save(); ctx.translate(80, 84); ctx.scale(36/256, 36/256); ctx.fillStyle = acc; ctx.fill(new Path2D("M56 40H122A88 88 0 0 1 198.21 84H56A10 10 0 0 1 46 74V50A10 10 0 0 1 56 40ZM56 106H207.21A88 88 0 0 1 207.21 150H56A10 10 0 0 1 46 140V116A10 10 0 0 1 56 106ZM56 172H198.21A88 88 0 0 1 122 216H56A10 10 0 0 1 46 206V182A10 10 0 0 1 56 172Z")); ctx.restore(); }catch(e){}
+  ctx.fillStyle = INK2; ctx.font = F(600,30);
+  ctx.fillText("Daily Log", 128, 113);
   ctx.fillStyle = INK; ctx.font = F(600,86);
   const mName = MONTHS[s.m-1]; ctx.fillText(mName, 80, 200);
   const mw = ctx.measureText(mName).width;
@@ -2543,7 +2621,7 @@ $("#focusPill").addEventListener("click", showFocus);
 function renderFocus(){
   const f = focus, t = f.task; if(!t) return;
   const isBreak = f.mode==="break" || f.mode==="doneBreak";
-  const phase = f.mode==="doneWork" ? "Session complete 🎉" : f.mode==="doneBreak" ? "Break's over"
+  const phase = f.mode==="doneWork" ? "Session complete" : f.mode==="doneBreak" ? "Break's over"
               : f.running ? (isBreak ? "Breathe…" : "Focusing") : (f.remaining < f.total ? "Paused" : "Ready when you are");
   let ctl;
   if(f.mode==="doneWork") ctl = `<button class="btn" id="fBreak">Take a ${FS().breakMin}-min break</button><button class="btn ghost" id="fAgain">Another round</button><button class="btn ghost" id="fClose">Close</button>`;
@@ -2664,7 +2742,7 @@ window.addEventListener("beforeunload", e=>{ if(focus.running){ e.preventDefault
 
 /* ============================ confetti ============================ */
 function burst(){
-  if(reduced) return;
+  if(reduced || state.settings.celebrate===false) return;
   const cv = $("#confetti"); let ctx = null;
   try{ ctx = cv.getContext("2d"); }catch(e){}
   if(!ctx) return;
@@ -2716,11 +2794,16 @@ function viewSettings(){
   const past = (s.rest||[]).filter(p=>p.to && p.to < today()).slice(-3).reverse();
   const keys = [["1 – 6","Switch screens"],["N","New task"],["A","Quick add on Today"],["/","Search Today"],["F","Focus on the next open task"],["T","Change theme"],["Space","Start or pause the timer"],["Esc","Close a dialog or minimise the timer"]];
 
+  const dark = document.documentElement.dataset.theme==="dark";
   paint(`
   <div class="cols c">
     <div class="stack">
       <div class="card">
         <div class="card-head"><h2>Appearance</h2></div>
+        <div class="looks" id="looks">
+          ${LOOKS.map(l=>`<button class="look" data-look="${l[0]}" aria-pressed="${(s.look||"meadow")===l[0]}" style="--p:${l[dark?4:3]};--pi:${dark?"#f2f2f2":"#1b1b1b"};--a:${l[2]}"><div class="pv"><i></i><i></i><i></i></div><span>${l[1]}</span></button>`).join("")}
+        </div>
+        <label class="fld" style="margin-top:18px">Mode</label>
         <div class="settings-theme" id="themeChoices">
           ${[["system","System"],["light","Light"],["dark","Dark"]].map(([id,label])=>`<button class="chip" data-theme="${id}" aria-pressed="${s.theme===id}">${label}</button>`).join("")}
         </div>
@@ -2729,6 +2812,16 @@ function viewSettings(){
           ${SWATCHES.map(x=>`<button class="sw" data-c="${x.color}" style="--swatch:${x.color}" aria-pressed="${s.accent.toLowerCase()===x.color}" title="${x.name}" aria-label="${x.name} accent">${x.name}</button>`).join("")}
           <label class="sw custom" for="custom" title="Choose a custom accent">Custom <input type="color" id="custom" value="${accentHex()}" aria-label="Custom accent" style="position:absolute;opacity:0;width:1px;height:1px"></label>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Motion</h2></div>
+        <div class="set-row">
+          <div class="lbl">How much the app moves<small>${sysReduced ? "Your device asks for reduced motion, so the app stays still." : "Lively has bounce, staggered entrances and a drifting background. Calm keeps short fades only. Off stops everything."}</small></div>
+          ${chipRow("motionC", [["off","Off"],["calm","Calm"],["lively","Lively"]], motionLvl())}
+        </div>
+        <div class="switch" style="border-bottom:0;padding-bottom:0"><span class="lbl">Confetti<small>On a perfect day and when a focus session ends</small></span>
+          <button class="toggle" id="celT" aria-pressed="${s.celebrate!==false}" aria-label="Confetti"><i></i></button></div>
       </div>
 
       <div class="card">
@@ -2745,7 +2838,7 @@ function viewSettings(){
           <button class="toggle" id="grpT" aria-pressed="${s.groupByTag!==false}" aria-label="Group tasks by tag"><i></i></button></div>
         <div class="switch"><span class="lbl">Mood check-in<small>Show the mood row on Today</small></span>
           <button class="toggle" id="moodT" aria-pressed="${s.mood}" aria-label="Mood check-in"><i></i></button></div>
-        <div class="switch"><span class="lbl">Streak freezes<small>Earn one for every 7 days without a miss, hold up to 2. On a day you slip, a freeze quietly saves your longest streak.${FZ().on && FZ().have ? ` You have ${FZ().have} ❄️` : ""}</small></span>
+        <div class="switch"><span class="lbl">Streak freezes<small>Earn one for every 7 days without a miss, hold up to 2. On a day you slip, a freeze quietly saves your longest streak.${FZ().on && FZ().have ? ` You have ${FZ().have} ready.` : ""}</small></span>
           <button class="toggle" id="fzT" aria-pressed="${FZ().on}" aria-label="Streak freezes"><i></i></button></div>
         <div class="set-row" style="border-bottom:0;padding-bottom:0">
           <div class="lbl">Opening screen</div>
@@ -2756,7 +2849,7 @@ function viewSettings(){
       <div class="card ${rest?"rest-card":""}">
         <div class="card-head"><h2>Rest mode</h2><span>${rest?"on":"off"}</span></div>
         ${rest ? `
-          <p class="sub" style="margin-bottom:14px">🏖️ Resting since ${prettyDate(rest.from)}${rest.to?`, until ${prettyDate(rest.to)}`:""}. Habits are optional and streaks are paused.</p>
+          <p class="sub" style="margin-bottom:14px">Resting since ${prettyDate(rest.from)}${rest.to?`, until ${prettyDate(rest.to)}`:""}. Habits are optional and streaks are paused.</p>
           <button class="btn wide" id="endRest">End rest mode</button>` : `
           <p class="sub" style="margin-bottom:14px">Sick, travelling or in exams? Pause everything. Nothing counts as missed and your streaks wait for you.</p>
           <div class="fld-wrap"><label class="fld" for="restTo">Until <span style="color:var(--ink-3)">— optional, leave empty to end it yourself</span></label>
@@ -2797,14 +2890,14 @@ function viewSettings(){
     $("#"+id).querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed", c===b));
     fn(b.dataset.v);
   });
-  pick("dayEndC", v=>{ s.dayEnd = +v; syncPrefs(); saveSettings(); toast(+v ? `Your day now ends at ${v} am 🌙` : "Your day ends at midnight"); });
+  pick("dayEndC", v=>{ s.dayEnd = +v; syncPrefs(); saveSettings(); toast(+v ? `Your day now ends at ${v} am` : "Your day ends at midnight"); });
   pick("weekC", v=>{ s.weekStart = +v; syncPrefs(); saveSettings(); toast(`Weeks start on ${+v ? "Monday" : "Sunday"}`); });
   pick("fLenC", v=>{ s.focus = { ...FS(), preset:+v }; syncPrefs(); saveSettings(); toast(`Focus sessions default to ${v} min`); });
   pick("fBrkC", v=>{ s.focus = { ...FS(), breakMin:+v }; saveSettings(); toast(`Breaks last ${v} min`); });
   $("#fAutoT").onclick = e=>{ s.focus = { ...FS(), autoDone:!FS().autoDone }; syncPrefs(); saveSettings(); e.currentTarget.setAttribute("aria-pressed", FS().autoDone); };
   $("#fSoundT").onclick = e=>{ s.focus = { ...FS(), sound:!FS().sound }; saveSettings(); e.currentTarget.setAttribute("aria-pressed", FS().sound); if(FS().sound) chime(); };
   $("#grpT").onclick = e=>{ s.groupByTag = !(s.groupByTag!==false); e.currentTarget.setAttribute("aria-pressed", s.groupByTag); saveSettings(); };
-  $("#fzT").onclick = e=>{ s.fz = { ...FZ(), on:!FZ().on }; e.currentTarget.setAttribute("aria-pressed", s.fz.on); saveSettings(); toast(s.fz.on ? "Streak freezes on ❄️" : "Streak freezes off — every miss counts"); };
+  $("#fzT").onclick = e=>{ s.fz = { ...FZ(), on:!FZ().on }; e.currentTarget.setAttribute("aria-pressed", s.fz.on); saveSettings(); toast(s.fz.on ? "Streak freezes on" : "Streak freezes off — every miss counts"); };
   $("#moodT").onclick = e=>{ s.mood = !s.mood; e.currentTarget.setAttribute("aria-pressed", s.mood); saveSettings(); };
   $("#startC").addEventListener("click", e=>{
     const b = e.target.closest(".chip"); if(!b) return;
@@ -2813,9 +2906,15 @@ function viewSettings(){
   });
   $("#themeChoices").addEventListener("click", e=>{
     const b = e.target.closest("[data-theme]"); if(!b) return;
-    s.theme = b.dataset.theme; saveSettings(); applyTheme(true);
-    $("#themeChoices").querySelectorAll("[data-theme]").forEach(x=>x.setAttribute("aria-pressed", x===b));
+    s.theme = b.dataset.theme; saveSettings(); applyTheme(true); viewSettings();
   });
+  $("#looks").addEventListener("click", e=>{
+    const b = e.target.closest("[data-look]"); if(!b) return;
+    const l = LOOKS.find(x=>x[0]===b.dataset.look);
+    s.look = l[0]; s.accent = l[2]; saveSettings(); applyTheme(true); viewSettings(); toast(`Theme: ${l[1]}`);
+  });
+  if(!sysReduced) pick("motionC", v=>{ s.motion = v; saveSettings(); applyTheme(); state.enter = true; viewSettings(); });
+  $("#celT").onclick = e=>{ s.celebrate = s.celebrate===false; e.currentTarget.setAttribute("aria-pressed", s.celebrate); saveSettings(); if(s.celebrate) burst(); };
   $("#sw").addEventListener("click", e=>{
     const b = e.target.closest("button.sw"); if(!b) return;
     s.accent = b.dataset.c; saveSettings(); applyTheme(true);
@@ -2829,7 +2928,7 @@ function viewSettings(){
     const to = $("#restTo").value || null;
     if(to && to < today()){ toast("Pick today or a later date"); return; }
     s.rest = [...(s.rest||[]), { from:today(), to }];
-    saveSettings(); toast("Rest mode on — enjoy the break 🏖️"); viewSettings();
+    saveSettings(); toast("Rest mode on — enjoy the break"); viewSettings();
   };
   if($("#endRest")) $("#endRest").onclick = ()=>{ endRest(); viewSettings(); };
   $("#toExport").onclick = e=>{ e.preventDefault(); go("export"); };
@@ -2892,7 +2991,7 @@ if(canUseSW()){
   });
 }
 window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); pwa.installEvt = e; if(state.tab==="settings") viewSettings(); });
-window.addEventListener("appinstalled", ()=>{ pwa.installEvt = null; toast("Installed 🎉 Daily Log is on your home screen"); protectStorage(); if(state.tab==="settings") viewSettings(); });
+window.addEventListener("appinstalled", ()=>{ pwa.installEvt = null; toast("Installed — Daily Log is on your home screen"); protectStorage(); if(state.tab==="settings") viewSettings(); });
 async function installApp(){
   if(!pwa.installEvt) return;
   pwa.installEvt.prompt();
@@ -2923,7 +3022,7 @@ function appCardHTML(){
     : canUseSW() ? `<p class="sub">On Android, open Chrome's <b>⋮</b> menu and tap <b>Install app</b> or <b>Add to Home screen</b>. On a computer, use the install icon at the right of the address bar.</p>`
     : `<p class="sub">Installing needs a secure address — <b>https://</b> or <b>localhost</b>. Right now this is <b>${esc(location.protocol + "//" + (location.host || "file"))}</b>, so the app runs but can't be installed or work offline.</p>`;
   const kb = pwa.usage==null ? "" : ` · using ${pwa.usage < 1048576 ? Math.max(1,Math.round(pwa.usage/1024)) + " KB" : (pwa.usage/1048576).toFixed(1) + " MB"}`;
-  const protect = pwa.persisted===true ? `<p class="sub" style="margin-top:14px">🛡️ Your data is protected from automatic cleanup${kb}.</p>`
+  const protect = pwa.persisted===true ? `<p class="sub" style="margin-top:14px">Your data is protected from automatic cleanup${kb}.</p>`
     : (navigator.storage && navigator.storage.persist) ? `<div class="switch" style="border-bottom:0;margin-top:6px"><span class="lbl">Protect my data<small>Asks the browser not to clear it when space runs low${kb}</small></span><button class="btn ghost tiny" id="persistBtn">Protect</button></div>` : "";
   const upd = pwa.updateReady ? `<button class="btn ghost wide" id="updateBtn" style="margin-top:12px">Update to the new version</button>` : "";
   return `<div class="card">
@@ -2937,7 +3036,7 @@ function bindAppCard(){
   if($("#updateBtn")) $("#updateBtn").onclick = ()=>pwa.updateReady && pwa.updateReady.postMessage({ type:"SKIP_WAITING" });
   if($("#persistBtn")) $("#persistBtn").onclick = async ()=>{
     const ok = await protectStorage(); await refreshStorageInfo();
-    toast(ok ? "Protected 🛡️ your data won't be auto-cleared" : "The browser said no for now — installing the app usually allows it");
+    toast(ok ? "Protected — your data won't be auto-cleared" : "The browser said no for now — installing the app usually allows it");
     viewSettings();
   };
 }
